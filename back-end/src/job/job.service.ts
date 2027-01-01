@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JobApplication } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { createJobDTO, updateJobDTO } from './DTO/JobDTO.js';
@@ -29,14 +29,9 @@ export class JobService {
   }
 
   async getJobById(id: string): Promise<JobApplication> {
-    const job = await this.prisma.jobApplication.findUnique({
+    const job = await this.prisma.jobApplication.findUniqueOrThrow({
       where: { id },
     });
-
-    if (!job) {
-      throw new NotFoundException('Job not found');
-    }
-
     return job;
   }
 }
