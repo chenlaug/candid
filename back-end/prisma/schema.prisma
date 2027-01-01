@@ -1,0 +1,33 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  TO_APPLY   // à envoyer
+  APPLIED    // envoyée
+  INTERVIEW  // entretien
+  OFFER      // acceptée
+  REJECTED   // refusée
+}
+
+model JobApplication {
+  id        String    @id @default(cuid())
+  company   String // nom de l'entreprise 
+  position  String // l'intituler du poste
+  url       String? // lien de l'offre 
+  status    Status    @default(TO_APPLY) // quel etatpe du recrutement
+  appliedAt DateTime? // Date de candidature
+  notes     String? // un note si besoin
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
