@@ -16,8 +16,6 @@ const Trim = () =>
     typeof value === 'string' ? value.trim() : value,
   );
 
-// The field can be left out, but null is rejected (the column is NOT NULL).
-// @IsOptional() also lets null through, so it is kept for nullable columns.
 const IsOmittable = () =>
   ValidateIf((_, value: unknown) => value !== undefined);
 
