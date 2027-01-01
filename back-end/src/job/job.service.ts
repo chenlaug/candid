@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { JobApplication } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { createJobDTO, updateJobDTO } from './DTO/JobDTO.js';
+import { CreateJobDTO, UpdateJobDTO } from './DTO/JobDTO.js';
 
 @Injectable()
 export class JobService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createJob(data: createJobDTO): Promise<JobApplication> {
+  async createJob(data: CreateJobDTO): Promise<JobApplication> {
     return await this.prisma.jobApplication.create({ data });
   }
 
@@ -15,7 +15,7 @@ export class JobService {
     return await this.prisma.jobApplication.findMany();
   }
 
-  async updateJob(id: string, data: updateJobDTO): Promise<JobApplication> {
+  async updateJob(id: string, data: UpdateJobDTO): Promise<JobApplication> {
     return await this.prisma.jobApplication.update({
       where: { id },
       data,

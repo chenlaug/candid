@@ -8,7 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { JobApplication } from '../generated/prisma/client.js';
-import type { createJobDTO, updateJobDTO } from './DTO/JobDTO.js';
+import { CreateJobDTO, UpdateJobDTO } from './DTO/JobDTO.js';
 import { JobService } from './job.service.js';
 
 @Controller('job')
@@ -16,7 +16,7 @@ export class JobController {
   constructor(private readonly jobService: JobService) {}
 
   @Post('')
-  async createJob(@Body() data: createJobDTO): Promise<JobApplication> {
+  async createJob(@Body() data: CreateJobDTO): Promise<JobApplication> {
     return await this.jobService.createJob(data);
   }
 
@@ -33,7 +33,7 @@ export class JobController {
   @Patch('/:id')
   async updateJob(
     @Param('id') id: string,
-    @Body() data: updateJobDTO,
+    @Body() data: UpdateJobDTO,
   ): Promise<JobApplication> {
     return await this.jobService.updateJob(id, data);
   }

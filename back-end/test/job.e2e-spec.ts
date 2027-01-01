@@ -56,6 +56,66 @@ describe('JobController (e2e)', () => {
     expect(jobApplication.create).toHaveBeenCalledWith({ data });
   });
 
+  it('POST /job trims text and converts appliedAt to a Date', async () => {
+    jobApplication.create.mockResolvedValue(job);
+
+    await request(app.getHttpServer())
+      .post('/job')
+      .send({
+        company: ' Acme ',
+        position: 'Developer',
+        url: 'https://acme.com/jobs/1',
+        appliedAt: '2026-12-31',
+      })
+      .expect(201);
+    expect(jobApplication.create).toHaveBeenCalledWith({
+      data: {
+        company: 'Acme',
+        position: 'Developer',
+        url: 'https://acme.com/jobs/1',
+        appliedAt: new Date('2026-12-31'),
+      },
+    });
+  });
+
+  it.each([
+    ['a missing company', { company: undefined }],
+    ['a blank company', { company: '   ' }],
+    ['an invalid url', { url: 'acme' }],
+    ['an unknown status', { status: 'NOPE' }],
+    ['a null status', { status: null }],
+    ['an invalid date', { appliedAt: 'yesterday' }],
+    ['a field managed by the database', { id: 'custom' }],
+  ])('POST /job rejects %s', async (_, override) => {
+    await request(app.getHttpServer())
+      .post('/job')
+      .send({ company: 'Acme', position: 'Developer', ...override })
+      .expect(400);
+    expect(jobApplication.create).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /job/:id clears nullable fields with null', async () => {
+    const data = { url: null, appliedAt: null, notes: null };
+    jobApplication.update.mockResolvedValue(job);
+
+    await request(app.getHttpServer())
+      .patch('/job/job-1')
+      .send(data)
+      .expect(200);
+    expect(jobApplication.update).toHaveBeenCalledWith({
+      where: { id: 'job-1' },
+      data,
+    });
+  });
+
+  it('PATCH /job/:id rejects null for a required field', async () => {
+    await request(app.getHttpServer())
+      .patch('/job/job-1')
+      .send({ company: null })
+      .expect(400);
+    expect(jobApplication.update).not.toHaveBeenCalled();
+  });
+
   it('GET /job lists the jobs', async () => {
     jobApplication.findMany.mockResolvedValue([job]);
 
