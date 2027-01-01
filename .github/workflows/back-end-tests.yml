@@ -58,6 +58,9 @@ jobs:
       - name: Apply migrations
         run: pnpm exec prisma migrate deploy --config prisma7.config.ts
 
+      - name: Lint test
+        run: pnpm lint
+
       - name: Unit tests
         run: pnpm test
 
